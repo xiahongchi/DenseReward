@@ -2,7 +2,7 @@
 
 **Improving Video Generation with Learned Dense Rewards**
 
-[Model](https://huggingface.co/hongchix/DenseReward) · [Preference Dataset](https://huggingface.co/datasets/hongchix/DenseReward)
+[Website](https://xiahongchi.github.io/DenseReward/) · [Model](https://huggingface.co/hongchix/DenseReward) · [Preference Dataset](https://huggingface.co/datasets/hongchix/DenseReward)
 
 ## Overview
 

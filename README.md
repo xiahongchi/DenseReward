@@ -2,6 +2,19 @@
 
 **Improving Video Generation with Learned Dense Rewards**
 
+[Hongchi Xia](https://xiahongchi.github.io/)<sup>1,2*</sup>&nbsp;&nbsp;
+[Zhonghao Wang](https://zhonghaowang.com/)<sup>1</sup>&nbsp;&nbsp;
+[Xiang Li](https://ryanxli.github.io/)<sup>1</sup>&nbsp;&nbsp;
+[Akash Gokul](https://scholar.google.com/citations?user=MYRUJkUAAAAJ&hl=en)<sup>1</sup><br>
+[Jinwei Gu](https://www.gujinwei.org/)<sup>1</sup>&nbsp;&nbsp;
+[Chen-Hsuan Lin](https://chenhsuanlin.bitbucket.io/)<sup>1</sup>&nbsp;&nbsp;
+[Ming-Yu Liu](https://mingyuliu.net/)<sup>1</sup>&nbsp;&nbsp;
+[Qianli Ma](https://qianlim.github.io/)<sup>1</sup>
+
+<sup>1</sup>NVIDIA&nbsp;&nbsp;&nbsp;<sup>2</sup>University of Illinois at Urbana-Champaign
+
+<sup>*</sup>Work done during internship at NVIDIA
+
 [Website](https://xiahongchi.github.io/DenseReward/) · [Model](https://huggingface.co/hongchix/DenseReward) · [Preference Dataset](https://huggingface.co/datasets/hongchix/DenseReward)
 
 ## Overview

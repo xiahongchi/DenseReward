@@ -1,0 +1,50 @@
+# DenseReward
+
+**Improving Video Generation with Learned Dense Rewards**
+
+[Model](https://huggingface.co/hongchix/DenseReward) · [Preference Dataset](https://huggingface.co/datasets/hongchix/DenseReward)
+
+## Overview
+
+DenseReward learns regional quality preferences and uses them to guide video post-training. The released reward model scores short windows and spatial crops for visual quality, motion quality, and text alignment.
+
+## Installation
+
+Use Python 3.12. For a CUDA 12.8 setup, install PyTorch and then the remaining dependencies.
+
+```bash
+pip install torch==2.9.0 torchvision==0.24.0 --index-url https://download.pytorch.org/whl/cu128
+pip install -r requirements.txt
+```
+
+For CPU scoring, use the PyTorch CPU wheel index at `https://download.pytorch.org/whl/cpu` and pass `--device cpu`.
+
+## Download
+
+Sign in with `hf auth login` when downloading from a private repository.
+
+```bash
+hf download hongchix/DenseReward --local-dir checkpoints/DenseReward
+```
+
+## Inference
+
+```bash
+PYTHONPATH="$PWD" python scripts/score_window.py \
+  --model-root checkpoints/DenseReward/dense_reward_step881 \
+  --video /path/to/video.mp4 --prompt "A person folds a paper airplane." --window-index 0
+```
+
+The example returns raw scores for the first one-second window of a 24 FPS video. Use the same command for the standalone short windows and spatial crops in the [preference evaluation guide](.agents/skills/densereward/SKILL.md#preference-evaluation).
+
+## Coding Agents
+
+Open this repository in your coding agent and ask it to score a video with DenseReward. The [DenseReward skill](.agents/skills/densereward/SKILL.md) covers setup and scoring. In Codex, you can invoke it with `$densereward`.
+
+## Training
+
+The training entry point is `scripts/train_reward_model.sh`. See [the training guide](docs/TRAINING.md) for the required inputs.
+
+## Acknowledgements
+
+[Third-party notices](THIRD_PARTY_NOTICES.md)

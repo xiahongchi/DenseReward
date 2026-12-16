@@ -1,0 +1,16 @@
+# Install compatible PyTorch and TorchVision wheels for your platform first.
+# See the installation example in README.md.
+torch==2.9.0
+torchvision==0.24.0
+transformers==4.57.1
+accelerate==1.14.0
+datasets==5.0.0
+peft==0.19.1
+safetensors==0.8.0
+decord==0.6.0
+pandas==3.0.3
+numpy==2.1.0
+Pillow==11.3.0
+imageio==2.37.3
+requests==2.34.2
+packaging==25.0

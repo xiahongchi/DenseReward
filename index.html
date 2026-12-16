@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html>
+
+<head lang="en">
+  <!-- <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> -->
+
+  <!-- <meta http-equiv="x-ua-compatible" content="ie=edge"> -->
+
+  <title>DenseReward</title>
+
+  <link rel="icon" type="image/png" href="src/images/favicon.png">
+
+  <meta name="description" content="">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <link rel="stylesheet" type="text/css" href="./src/slick.css">
+  <link rel="stylesheet" type="text/css" href="./src/slick-theme.css">
+  <link rel="stylesheet" href="./src/bulma.min.css">
+  <link rel="stylesheet" href="./src/bulma-slider.min.css">
+  <link rel="stylesheet" href="./src/bulma-carousel.min.css">
+  <link rel="stylesheet" href="./src/bootstrap.min.css">
+  <link rel="stylesheet" href="./src/font-awesome.min.css">
+  <link rel="stylesheet" href="./src/codemirror.min.css">
+  <link rel="stylesheet" href="./src/app.css">
+  <link rel="stylesheet" href="./src/index.css">
+  <link rel="stylesheet" href="./src/select.css">
+  <link rel="stylesheet" href="./src/tables.css">
+  <link rel="stylesheet" href="resources/glide.core.min.css">
+  <link rel="stylesheet" href="resources/glide.theme.min.css">
+  <link rel="stylesheet" href="resources/glide-custom.css">
+  <script src="resources/handlers.js"></script>
+  <script src="./src/jquery.min.js"></script>
+  <script src="./src/bootstrap.min.js"></script>
+  <script src="./src/codemirror.min.js"></script>
+  <script src="./src/clipboard.min.js"></script>
+  <script src="./src/video_comparison.js"></script>
+  <script src="./src/select.js"></script>
+  <script src="./src/bulma-slider.min.js"></script>
+  <script src="./src/bulma-carousel.min.js"></script>
+  <script src="./src/index.js"></script>
+  
+  <script src="resources/glide.min.js"></script>
+  <script>
+  window.onload = function() {
+    ["#dynamic-carousel", "#dynamic-carousel-2", "#dynamic-carousel-3", "#dynamic-carousel-4"].forEach(function (id) {
+      if (!document.querySelector(id)) return;
+      var glide = new Glide(id, {
+        type: "carousel",
+        perView: 1.3,
+        focusAt: "center"
+      });
+      var timer = null;
+      var next = function () { glide.go(">"); };
+      var sync = function () {   // play the centred clip from its start; auto-advance every 2.5 s
+        clearTimeout(timer);
+        document.querySelectorAll(id + " video").forEach(function (v) { v.pause(); });
+        var v = document.querySelector(id + " .glide__slide--active video");
+        if (!v) { timer = setTimeout(next, 2500); return; }
+        v.currentTime = 0;
+        var p = v.play();
+        if (p && p.catch) p.catch(function () {});
+        timer = setTimeout(next, 2500);          // every clip: 2.5 s, then the next one
+      };
+      glide.on(["mount.after", "run.after"], sync);
+      glide.mount();
+    });
+  };
+  </script>
+
+</head>
+
+<body>
+  <div class="container" id="header" style="text-align: center; margin: auto;">
+    <div class="row" id="title-row" style="max-width: 100%; margin: 0 auto; display: inline-block">
+      <h1 class="col-md-12 text-center" id="title">
+        <img src="src/images/logo.png" alt="logo" style="height: 0.8em; vertical-align: -0.05em;"> Improving Video Generation with <br> <b>Learned Dense Rewards</b><br>
+      </h1>
+    </div>
+  </div>
+  <script>
+  </script>
+  <div class="container" id="main">
+    <div class="row">
+      <div class="col-sm-10 col-sm-offset-1 text-center">
+        <ul class="list-inline">
+          <!-- <li> Anonymous Authors </li> -->
+
+          <li> <a href="https://xiahongchi.github.io/">Hongchi Xia<sup>1,2*</sup></a> </li>
+          <li> <a href="https://zhonghaowang.com/">Zhonghao Wang<sup>1</sup></a></li>
+          <li> <a href="https://ryanxli.github.io/">Xiang Li<sup>1</sup></a></li>
+          <li> <a href="https://scholar.google.com/citations?user=MYRUJkUAAAAJ&hl=en">Akash Gokul<sup>1</sup></a></li>
+          <br>
+          <li> <a href="https://www.gujinwei.org/">Jinwei Gu<sup>1</sup></a></li>
+          <li> <a href="https://chenhsuanlin.bitbucket.io/">Chen-Hsuan Lin<sup>1</sup></a></li>
+          <li> <a href="https://mingyuliu.net/">Ming-Yu Liu<sup>1</sup></a></li>
+          <li> <a href="https://qianlim.github.io/">Qianli Ma<sup>1</sup></a></li>
+
+
+        </ul>
+        
+        <ul class="list-inline">
+          <li> <sup>1</sup>NVIDIA </li>
+          <li> <sup>2</sup>University of Illinois at Urbana-Champaign </li>
+        </ul>
+
+        <ul class="list-inline">
+
+         <li> *Work done during internship at NVIDIA</li>
+        </ul>
+
+        <div style="font-size: 1.2em; margin-top: 15px;">Arxiv Preprint</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-sm-10 col-sm-offset-1 text-center">
+        <video class="img-responsive" width="100%" controls autoplay loop muted playsinline
+            style="margin:auto;">
+          <source src="src/videos/promo.mp4" type="video/mp4">
+          Your browser does not support the video tag.
+        </video>
+      </div>
+    </div>
+
+
+    <div class="row">
+      <div class="col-md-10 col-md-offset-1">
+        <h3>
+            Abstract
+        </h3>
+        <div class="text-justify">
+          Reinforcement learning (RL) improves video generation, but a single clip-level reward provides little guidance about when and where errors occur.
+          We introduce DenseReward, a framework that learns regional quality preferences and uses them to guide video post-training.
+          We first study clip-level, temporal, and spatiotemporal credit assignment, demonstrating the benefits of preserving spatial and temporal quality differences during optimization.
+          Then, we train a dense reward model from aligned short-window video comparisons to score both temporal windows and spatial crops.
+          Finally, we propose spatiotemporal credit assignment methods tailored to DPO, DiffusionNFT, and reward-weighted DMD covering multiple post-training stages including offline preference optimization, on-policy RL, and reward-guided distillation.
+          Experiments on Cosmos 3 Nano show that spatiotemporal credit assignment outperforms clip-level and temporal-only supervision across all three paradigms, achieving higher VBench T2V total scores and higher overall quality scores in GPT-6 Astra based evaluations on 346 difficult prompts.
+        </div>
+
+      </div>
+    </div>
+
+
+    <div class="row">
+      <div class="col-md-10 col-md-offset-1">
+        <h3>
+            Overview
+        </h3>
+        <div class="text-justify">
+            A single clip-level score can say whether a video is good, but not <b>when</b> or <b>where</b> it goes wrong.
+            In the video below, the clip-level reward is high, yet the hands melt into a blob between 1 and 2 seconds, in the bottom-right patch.
+            DenseReward scores every one-second window and every patch of a 2&times;2 grid, so this region, (<i>t</i>, <i>h</i>, <i>w</i>) = (1,1,1), gets a low score of its own.
+            Colors go from <span style="color: #CC2627;">red</span> (low) through <span style="color: #D4A20C;">yellow</span> to <span style="color: #148E4B;">green</span> (high).
+            Left: the generated video. Right: the same video with its clip-level, per-second, and per-patch rewards.
+        </div>
+      </div>
+    </div>
+
+
+    <div class="row">
+      <div class="col-md-10 col-md-offset-1">
+        <div style="display: flex; justify-content: space-between; align-items: stretch; margin: 20px 0;">
+          <!-- Left: the generated video, and under it Dense RM pointing at the reward rows on the right -->
+          <div style="width: 49%; display: flex; flex-direction: column; justify-content: space-between;">
+            <video width="100%" height="auto" controls  autoplay loop muted playsinline style="display: block; border-radius: 10px;">
+              <source src="src/videos/overview_video.mp4" type="video/mp4">
+              Your browser does not support the video tag.
+            </video>
+            <img src="src/overview/dense_rm.png" alt="Dense RM: whole video, per second, per patch" style="width: 100%; display: block;">
+          </div>
+          
+          <!-- Right: the same video with its clip-level, per-second, and per-patch rewards -->
+          <div style="width: 49%;">
+            <video width="100%" height="auto" controls  autoplay loop muted playsinline style="display: block; border-radius: 10px;">
+              <source src="src/videos/overview_dense.mp4" type="video/mp4">
+              Your browser does not support the video tag.
+            </video>
+          </div>
+        </div>
+        <center>
+          <img src="src/images/teaser.jpg" class="img-responsive" alt="teaser" width="100%" style="margin:auto;">
+        </center>
+        <div class="text-justify" style="margin-top: 10px;">
+            The idea at a glance: dense rewards localize the failure (top left), dense credit improves every RL objective we tried more than the clip-level VideoReward does (top right),
+            and with the same prompt and seed, dense-credit DPO corrects local failures of the base model (bottom).
+        </div>
+      </div>
+    </div>
+
+
+    <div class="row">
+      <div class="col-md-10 col-md-offset-1">
+        <h3>
+          How It Works
+        </h3>
+        <div class="text-justify">
+          We adapt a video reward model on aligned one-second comparisons, so it can score short windows and, with the same model, the four crops of a 2&times;2 grid.
+          These scores become credit for the matching regions of the video latent, next to the usual whole-video score.
+          Clip-level methods give every region the same credit (a), and earlier local methods work along one axis only (b): DenseDPO in time, HALO in space.
+          DenseReward gives credit across both time and space (c), and plugs into DPO, DiffusionNFT, and reward-weighted DMD without changing the generator.
+        </div>
+        <center>
+          <img src="src/images/method.png" width="100%" height="auto" style="margin-top: 15px;">
+        </center>
+      </div>
+    </div>
+
+
+    <div class="row">
+      <div class="col-md-10 col-md-offset-1">
+        <h3>
+          What the Dense Reward Sees
+        </h3>
+        <div class="text-justify">
+          The video from the Overview as a grid: columns are one-second windows, and rows are the four patches (<i>h</i>, <i>w</i>), listed row by row.
+          A clip-level reward gives all 20 cells one score; DenseReward gives each cell its own, and the melting hands at (1,1,1) stand out.
+        </div>
+        <center>
+          <img src="src/images/dense_vs_clip.jpg" width="55%" height="auto" style="margin: 15px 0 25px 0;">
+        </center>
+        <div class="text-justify">
+          Two samples of the same prompt, scored by DenseReward. When sample B fails in one window or one patch, that window or patch gets the lower score:
+          the players' limbs and bodies fuse (first second), the water misses the glass, the hands melt, and the phone floats without a hand holding it.
+          The figure shows the four examples, and the clips below play the scored one-second window of each, in the same order.
+        </div>
+        <center>
+          <img src="src/images/dense_reward_vis4.jpg" width="100%" height="auto" style="margin-top: 15px;">
+        </center>
+
+      </div>
+    </div>
+
+    <div class="glide" id="dynamic-carousel-4">
+      <div class="glide__track" data-glide-el="track">
+        <ul class="glide__slides">
+          <li class="glide__slide">
+            <video class="game" controls muted loop playsinline preload="auto">
+              <source src="src/videos/fig4_soccer.mp4" type="video/mp4"/>
+            </video>
+            <div style="text-align: center; margin-top: 8px;">
+              <span style="font-family: 'Comic Sans MS', 'Comic Neue', cursive; font-weight: bold;">&ldquo;A player in red dribbles past players in white on a soccer field ...&rdquo;</span>
+              <details style="font-size: 12px; color: #6b6b6b; margin-top: 2px;">
+                <summary style="cursor: pointer;">click for full prompt</summary>
+                <div style="text-align: justify; margin: 6px 4%;">The scene opens on an outdoor soccer field with vibrant green grass under bright daylight, captured in a wide shot from a high angle with deep focus. The lighting is top-lit, casting soft shadows directly underneath the players and providing even illumination across the field. In the center-left, a young adult male soccer player with light skin, short hair, and a beard is running and dribbling a soccer ball forward and slightly rightward. He wears a red long-sleeved jersey with a white logo on the chest, dark blue shorts with a white logo on the left leg, dark blue socks with a red stripe, and white cleats, with his expression focused. To his right, a young adult male player with dark skin and long dark hair tied back runs backwards, facing left, in a defensive posture. He wears a white long-sleeved jersey with a dark logo on the chest, white shorts, white socks, and light blue cleats. In the bottom center, a third young adult male player with dark skin and short dark hair runs forward, facing away from the camera, wearing a white long-sleeved jersey with the black text &quot;GIGI 23&quot; on the back, white shorts, white socks, and dark cleats. From 0.0 to 4.0 seconds, the camera pans right at a regular speed to track the action. The player in red dribbles the ball forward and to the right, maintaining a low, balanced posture with his arms slightly extended for balance, and his cleats are now visible as grey. The player in white (number 23) runs backward to defend, keeping his body angled toward the ball carrier with his arms bent and knees slightly bent. The player in white with &quot;GIGI 23&quot; runs forward and slightly rightward, eventually moving out of the frame. At 4.0 seconds, the player in red is in the center, dribbling the ball, while the defending player in white is in the center-right. Between 4.0 and 8.0 seconds, the camera continues to pan right with minimal shaking. The player in red continues dribbling rightward. A new young adult male player with light skin and short dark hair, wearing a white long-sleeved jersey with the black text &quot;BELLVARIM 5&quot; on the back, white shorts, white socks, and red cleats, enters the frame from the left and slides forward on the grass, extending his right leg to tackle the player in red. The player in red attempts to maneuver around the slide, stepping back with his left foot and extending his right leg to shield the ball. The player in white (number 23) runs forward and slightly rightward, moving away from the immediate action. A fourth young adult male player with dark skin, wearing a white jersey, white shorts, white socks, and dark cleats, enters the frame from the bottom right and stands still, watching the play. At 8.0 seconds, the player in red is in the center-right, leaning back with his right leg extended to shield the ball, while the sliding player in white (number 5) is in the center-left, sliding on the ground with his right leg extended. From 8.0 to 10.0 seconds, the camera pans right and zooms in slightly, tracking the ball. The player in red kicks the ball forward with his right foot, then quickly recovers his balance and runs forward, exiting the frame to the right. The player in white (number 5) slides forward and to the right, coming to a stop on the ground. The player in white (number 23) runs forward and exits the frame to the right. The player in white (number 23) at the bottom right walks forward and exits the frame. The player in red&#x27;s grey cleats are now visible as white. By 9.9 seconds, the camera has panned right and zoomed in slightly, and the text &quot;BELLVARIM 5&quot; and &quot;GIGI 23&quot; are no longer visible. The soccer ball, featuring a star pattern, is now in the bottom left, rolling on the grass. The scene concludes with only the rolling ball visible on the vibrant green grass.</div>
+              </details>
+            </div>
+          </li>
+          <li class="glide__slide">
+            <video class="game" controls muted loop playsinline preload="auto">
+              <source src="src/videos/fig4_water.mp4" type="video/mp4"/>
+            </video>
+            <div style="text-align: center; margin-top: 8px;">
+              <span style="font-family: 'Comic Sans MS', 'Comic Neue', cursive; font-weight: bold;">&ldquo;A woman in a blue raincoat pours light blue liquid from one glass into another ...&rdquo;</span>
+              <details style="font-size: 12px; color: #6b6b6b; margin-top: 2px;">
+                <summary style="cursor: pointer;">click for full prompt</summary>
+                <div style="text-align: justify; margin: 6px 4%;">The video begins with a medium, eye-level shot of a young adult female subject sitting behind a dark, reflective table in an indoor studio setting. The background features a plain, light grey wall with a horizontal seam or panel division. The lighting is bright and even, front-lit, casting soft shadows from the subject and objects onto the table and creating reflections on the table surface and the subject&#x27;s shiny clothing. The woman has fair, smooth skin, dark hair pulled back, thin eyebrows, and a straight nose. She wears a bright blue, shiny, plastic-like raincoat over a red hoodie, with a black camera strapped to her chest. Her expression is neutral and focused. On the table, there are faint red markings or lines near the edge. Initially, at 0.0 seconds, her left arm rests on the table with her hand near a clear glass tumbler containing a small amount of light blue liquid, positioned in the center foreground. Her right hand holds a clear glass tumbler filled with light blue liquid, raised slightly above the table. Between 0.0 and 4.0 seconds, she moves her right hand forward and slightly to the left, lowering the filled glass toward the empty glass. She then tilts the filled glass downward, beginning to pour the light blue liquid into the empty glass. During this action, a small puddle of clear liquid forms on the table surface between the two glasses. By 4.0 seconds, she is actively pouring the liquid, her right arm extended forward and down, while her left hand remains resting on the table near the empty glass. The filled glass is tilted, and the liquid is in motion. From 4.0 to 6.8 seconds, she continues pouring, then stops pouring and begins to lift the empty glass in her right hand, moving it back toward the center of the table. As she does this, she lowers her right arm and places the empty glass upright on the table. Her left hand remains resting on the table near the now-full glass. By 6.8 seconds, both hands are resting on the table, and both glasses are upright on the table; the left glass is full of light blue liquid, and the right glass is empty. Throughout the entire video, the camera remains completely static, maintaining a deep depth of field with sharp focus on the subject and the objects on the table, and the lighting and background remain consistent.</div>
+              </details>
+            </div>
+          </li>
+          <li class="glide__slide">
+            <video class="game" controls muted loop playsinline preload="auto">
+              <source src="src/videos/fig4_chef.mp4" type="video/mp4"/>
+            </video>
+            <div style="text-align: center; margin-top: 8px;">
+              <span style="font-family: 'Comic Sans MS', 'Comic Neue', cursive; font-weight: bold;">&ldquo;A bearded man in a bandana talks and gestures with his hands in front of a large copper oven ...&rdquo;</span>
+              <details style="font-size: 12px; color: #6b6b6b; margin-top: 2px;">
+                <summary style="cursor: pointer;">click for full prompt</summary>
+                <div style="text-align: justify; margin: 6px 4%;">The scene opens at 0.0 seconds in a bright commercial kitchen, captured in a medium close-up from a slightly low angle with a moderate depth of field that keeps the foreground sharp and the background slightly soft. The aesthetic blends cool whites and blues with warm copper and brown tones under even, front-lit illumination from above and slightly left, casting soft shadows. In the center foreground stands a middle-aged man with light skin, a prominent nose, dark eyes, and a thick dark beard with graying patches. He wears a black bandana with a white paisley pattern, a dark blue long-sleeved button-down shirt, and a brown leather apron with brass hardware. Initially, he stands in profile facing right, leaning slightly forward with his right arm extended toward a large, ornate copper oven that dominates the right side of the frame; the oven features raised Arabic calligraphy and decorative rivets. In the left background, a second middle-aged man with light skin, a round face, and a receding hairline stands facing away and turned slightly right, wearing a white chef&#x27;s coat and a white chef&#x27;s hat with a blue stripe, working at a stainless steel counter against a white subway tile wall. Between 0.0 and 4.0 seconds, the camera slowly trucks and pans to the right, tracking the main subject as he turns his head and upper body to face the camera more directly. As he turns, his expression becomes animated, and he raises his right hand, revealing a silver watch on his wrist, to gesture toward the oven while speaking. Simultaneously, the background chef moves out of the frame, and the camera movement reveals a grill rack inside the copper oven containing cooking meat, onions, tomatoes, and green peppers. By 4.0 seconds, the main subject is fully facing the camera, actively gesturing with his right hand. From 4.0 to 7.0 seconds, the camera performs a slow, slight pan to the left with minimal shaking. During this time, the main subject lowers his right hand and raises his left hand, which features a dark watch, to gesture toward the grill rack. As he continues speaking with an engaged expression, he turns his head slightly to his left. Meanwhile, the background chef reappears, standing relatively still in the left background and looking down to work at the counter. By 7.0 seconds, the main subject is facing slightly right, gesturing with his left hand toward the food cooking on the grill rack, while the background chef continues his work in the cool white and blue kitchen.</div>
+              </details>
+            </div>
+          </li>
+          <li class="glide__slide">
+            <video class="game" controls muted loop playsinline preload="auto">
+              <source src="src/videos/fig4_phone.mp4" type="video/mp4"/>
+            </video>
+            <div style="text-align: center; margin-top: 8px;">
+              <span style="font-family: 'Comic Sans MS', 'Comic Neue', cursive; font-weight: bold;">&ldquo;A woman in a denim jacket talks on her phone in front of white and yellow tulips ...&rdquo;</span>
+              <details style="font-size: 12px; color: #6b6b6b; margin-top: 2px;">
+                <summary style="cursor: pointer;">click for full prompt</summary>
+                <div style="text-align: justify; margin: 6px 4%;">The scene opens at 0.0 seconds with a static, eye-level close-up shot featuring a shallow depth of field that sharply focuses on a young adult woman in the left foreground while significantly blurring the indoor background. The background consists of a plain white wall and a bouquet of white and yellow tulips in a vase. Bright indoor lighting front-lights the woman from the left, casting soft shadows on the right side of her face and neck while creating highlights on her forehead, nose, and cheeks that emphasize her medium brown skin, visible freckles, and smooth texture. The woman has dark brown eyes, dark eyebrows, and full lips, and her hair is pulled back. She wears a yellow ribbed turtleneck sweater under a light blue denim jacket, with a small, round, brown button visible on the jacket&#x27;s collar. She is positioned in profile, facing right, holding a smartphone to her right ear with her right hand, which features light blue painted fingernails. Her expression is neutral and slightly focused as she talks on the phone. Around 1.5 seconds, she lowers the phone slightly and simultaneously raises her left hand, also displaying light blue painted fingernails, bringing it up to her face. As her left hand rises, her fingers curl inward slightly. By 2.5 seconds, her expression shifts to a slight smile, and her mouth opens wider as she continues speaking, while her head remains relatively still. At 4.0 seconds, she holds the phone lower near her chest with her right hand and gestures slightly with her left hand near her mouth. Subsequently, she lowers her left hand completely out of frame and raises her right hand, bringing the smartphone back up to her right ear. As she does this, her expression transitions into a broad, happy smile, revealing her white teeth, and her eyes remain focused off-camera to the right. By 8.0 seconds, she is smiling broadly with the phone held to her ear. Moving toward 11.5 seconds, her smile lessens slightly to a more neutral, attentive expression as she continues speaking. Simultaneously, she lowers her right hand slightly, moving the phone away from her ear and bringing it closer to her mouth, as if preparing to speak into it, while the camera, lighting, and background remain completely static throughout the entire sequence.</div>
+              </details>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="glide__arrows" data-glide-el="controls">
+        <span class="glide__arrow glide__arrow--left" data-glide-dir="<"><img src="resources/arrow-left-circle-fill.svg"/></span>
+        <span class="glide__arrow glide__arrow--right" data-glide-dir=">"><img src="resources/arrow-right-circle-fill.svg"/></span>
+      </div>
+      <div class="glide__bullets" data-glide-el="controls[nav]">
+        <span class="glide__bullet" data-glide-dir="=0"></span>
+        <span class="glide__bullet" data-glide-dir="=1"></span>
+        <span class="glide__bullet" data-glide-dir="=2"></span>
+        <span class="glide__bullet" data-glide-dir="=3"></span>
+      </div>
+    </div>
+
+
+    <div class="row">
+      <div class="col-md-10 col-md-offset-1">
+        <h3>
+          Dense-Credit DPO
+        </h3>
+        <div class="text-justify">
+          Same prompt, same seed. Left: the base model (Cosmos 3 Nano) or DPO with temporal-only credit. Right: ours, DPO with spatiotemporal dense credit.
+          The first three are the examples of Fig. 1 in the paper. Each clip shows the three seconds where the difference is clearest.
+        </div>
+      </div>
+    </div>
+
+    <div class="glide" id="dynamic-carousel">
+      <div class="glide__track" data-glide-el="track">
+        <ul class="glide__slides">
+          <li class="glide__slide">
+            <video class="game" controls muted loop playsinline preload="auto">
+              <source src="src/videos/dpo_aa075.mp4" type="video/mp4"/>
+            </video>
+            <div style="text-align: center; margin-top: 8px;">
+              <span style="font-family: 'Comic Sans MS', 'Comic Neue', cursive; font-weight: bold;">&ldquo;He unfolds the newspaper ...&rdquo;</span>
+              <details style="font-size: 12px; color: #6b6b6b; margin-top: 2px;">
+                <summary style="cursor: pointer;">click for full prompt</summary>
+                <div style="text-align: justify; margin: 6px 4%;">A barefoot man in a blue-and-white checkered bathrobe stands at the bottom of an old, empty pool, holding a white mug in one hand and a folded newspaper in the other, with a crumbling neoclassical mansion and tall trees behind him under a gray sky. He sits down cross-legged on the cracked tiles, sets the mug down beside him, and opens the newspaper with both hands to read. A light breeze moves the trees, a few dry leaves blow across the pool floor, and the corners of the paper flutter, while the soft overcast light stays even.</div>
+              </details>
+            </div>
+          </li>
+          <li class="glide__slide">
+            <video class="game" controls muted loop playsinline preload="auto">
+              <source src="src/videos/dpo_aa115.mp4" type="video/mp4"/>
+            </video>
+            <div style="text-align: center; margin-top: 8px;">
+              <span style="font-family: 'Comic Sans MS', 'Comic Neue', cursive; font-weight: bold;">&ldquo;A TV screen shows a red apple baring fangs ...&rdquo;</span>
+              <details style="font-size: 12px; color: #6b6b6b; margin-top: 2px;">
+                <summary style="cursor: pointer;">click for full prompt</summary>
+                <div style="text-align: justify; margin: 6px 4%;">An old CRT television on a rough stone floor in a dim brick room shows a pixel-art red apple with sharp white fangs on a light blue screen; a retro console and controller sit in front of it, tangled in cables. The apple chomps its fangs over and over while its eyes glare. The warm amber room light slowly turns deep red, tinting the bricks, the console, and the cables, and the shadows darken. At the same time the view moves steadily toward the screen until the snapping pixel apple almost fills the frame.</div>
+              </details>
+            </div>
+          </li>
+          <li class="glide__slide">
+            <video class="game" controls muted loop playsinline preload="auto">
+              <source src="src/videos/dpo_aa116.mp4" type="video/mp4"/>
+            </video>
+            <div style="text-align: center; margin-top: 8px;">
+              <span style="font-family: 'Comic Sans MS', 'Comic Neue', cursive; font-weight: bold;">&ldquo;The bubble bursts on his fingertip ...&rdquo;</span>
+              <details style="font-size: 12px; color: #6b6b6b; margin-top: 2px;">
+                <summary style="cursor: pointer;">click for full prompt</summary>
+                <div style="text-align: justify; margin: 6px 4%;">In a green garden, a middle-aged man with short brown hair, a graying beard, and a navy v-neck holds out his open right hand under a large rainbow-swirled soap bubble. The bubble drifts down and touches the tip of his index finger, then bursts outward into a fine spray of droplets that fade in the light. He keeps a focused expression and his fingers curl slightly, a few droplets left on his skin, while the blurred leaves behind him barely move.</div>
+              </details>
+            </div>
+          </li>
+          <li class="glide__slide">
+            <video class="game" controls muted loop playsinline preload="auto">
+              <source src="src/videos/dpo_pair05.mp4" type="video/mp4"/>
+            </video>
+            <div style="text-align: center; margin-top: 8px;">
+              <span style="font-family: 'Comic Sans MS', 'Comic Neue', cursive; font-weight: bold;">&ldquo;a motorcycle cruising along a coastal highway&rdquo;</span>
+              <details style="font-size: 12px; color: #6b6b6b; margin-top: 2px;">
+                <summary style="cursor: pointer;">click for full prompt</summary>
+                <div style="text-align: justify; margin: 6px 4%;">a motorcycle cruising along a coastal highway</div>
+              </details>
+            </div>
+          </li>
+          <li class="glide__slide">
+            <video class="game" controls muted loop playsinline preload="auto">
+              <source src="src/videos/dpo_pair08.mp4" type="video/mp4"/>
+            </video>
+            <div style="text-align: center; margin-top: 8px;">
+              <span style="font-family: 'Comic Sans MS', 'Comic Neue', cursive; font-weight: bold;">&ldquo;a white vase&rdquo;</span>
+              <details style="font-size: 12px; color: #6b6b6b; margin-top: 2px;">
+                <summary style="cursor: pointer;">click for full prompt</summary>
+                <div style="text-align: justify; margin: 6px 4%;">a white vase</div>
+              </details>
+            </div>
+          </li>
+          <li class="glide__slide">
+            <video class="game" controls muted loop playsinline preload="auto">
+              <source src="src/videos/dpo_pair17.mp4" type="video/mp4"/>
+            </video>
+            <div style="text-align: center; margin-top: 8px;">
+              <span style="font-family: 'Comic Sans MS', 'Comic Neue', cursive; font-weight: bold;">&ldquo;a shark is swimming in the ocean.&rdquo;</span>
+              <details style="font-size: 12px; color: #6b6b6b; margin-top: 2px;">
+                <summary style="cursor: pointer;">click for full prompt</summary>
+                <div style="text-align: justify; margin: 6px 4%;">a shark is swimming in the ocean.</div>
+              </details>
+            </div>
+          </li>
+          <li class="glide__slide">
+            <video class="game" controls muted loop playsinline preload="auto">
+              <source src="src/videos/dpo_pair13.mp4" type="video/mp4"/>
+            </video>
+            <div style="text-align: center; margin-top: 8px;">
+              <span style="font-family: 'Comic Sans MS', 'Comic Neue', cursive; font-weight: bold;">&ldquo;an orange on the bottom of a carrot, front ...&rdquo;</span>
+              <details style="font-size: 12px; color: #6b6b6b; margin-top: 2px;">
+                <summary style="cursor: pointer;">click for full prompt</summary>
+                <div style="text-align: justify; margin: 6px 4%;">an orange on the bottom of a carrot, front view</div>
+              </details>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="glide__arrows" data-glide-el="controls">
+        <span class="glide__arrow glide__arrow--left" data-glide-dir="<"><img src="resources/arrow-left-circle-fill.svg"/></span>
+        <span class="glide__arrow glide__arrow--right" data-glide-dir=">"><img src="resources/arrow-right-circle-fill.svg"/></span>
+      </div>
+      <div class="glide__bullets" data-glide-el="controls[nav]">
+        <span class="glide__bullet" data-glide-dir="=0"></span>
+        <span class="glide__bullet" data-glide-dir="=1"></span>
+        <span class="glide__bullet" data-glide-dir="=2"></span>
+        <span class="glide__bullet" data-glide-dir="=3"></span>
+        <span class="glide__bullet" data-glide-dir="=4"></span>
+        <span class="glide__bullet" data-glide-dir="=5"></span>
+        <span class="glide__bullet" data-glide-dir="=6"></span>
+      </div>
+    </div>
+
+
+    <div class="row">
+      <div class="col-md-10 col-md-offset-1">
+        <h3>
+          Dense-Credit DiffusionNFT
+        </h3>
+        <div class="text-justify">
+          Same prompt, same seed. The base model and the clip-level VideoReward break objects or miss requested events (an extra cup, two lids, a missing player);
+          with spatiotemporal dense credit, these local errors are avoided.
+          Left: VideoReward (clip-level), the base model, or temporal-only credit. Right: ours. The first three are the examples of Fig. 5 in the paper. Each clip shows the three seconds where the difference is clearest.
+        </div>
+      </div>
+    </div>
+
+    <div class="glide" id="dynamic-carousel-2">
+      <div class="glide__track" data-glide-el="track">
+        <ul class="glide__slides">
+          <li class="glide__slide">
+            <video class="game" controls muted loop playsinline preload="auto">
+              <source src="src/videos/nft_ex471.mp4" type="video/mp4"/>
+            </video>
+            <div style="text-align: center; margin-top: 8px;">
+              <span style="font-family: 'Comic Sans MS', 'Comic Neue', cursive; font-weight: bold;">&ldquo;A robotic arm holds a red coffee cup toward a woman ...&rdquo;</span>
+              <details style="font-size: 12px; color: #6b6b6b; margin-top: 2px;">
+                <summary style="cursor: pointer;">click for full prompt</summary>
+                <div style="text-align: justify; margin: 6px 4%;">An indoor space. There are white tables, chairs, and potted plants. The scene features a young woman with long dark hair, wearing a dark gray or black jacket over a lighter top; a white robotic arm with a black gripper, holding a red coffee cup; and a red paper coffee cup with a black lid and white text/graphics. During the five-second clip, the robotic arm holds the red coffee cup towards the woman. Then, the woman reaches out with her right hand and grasps the cup from the robotic arm. Frame the video as a medium shot from an eye-level perspective, while the camera remains static. Lighting is bright indoor lighting; the mood is functional, modern, interactive. Render the scene as live-action video, with realistic visuals.</div>
+              </details>
+            </div>
+          </li>
+          <li class="glide__slide">
+            <video class="game" controls muted loop playsinline preload="auto">
+              <source src="src/videos/nft_ex413.mp4" type="video/mp4"/>
+            </video>
+            <div style="text-align: center; margin-top: 8px;">
+              <span style="font-family: 'Comic Sans MS', 'Comic Neue', cursive; font-weight: bold;">&ldquo;A woman reaches for the pot&#x27;s handle and its lid ...&rdquo;</span>
+              <details style="font-size: 12px; color: #6b6b6b; margin-top: 2px;">
+                <summary style="cursor: pointer;">click for full prompt</summary>
+                <div style="text-align: justify; margin: 6px 4%;">An indoor setting with a light-colored wooden table in the foreground. Behind the woman is a plain, light grey wall with a horizontal seam or paneling. The scene features a woman with light skin and blonde hair tied back, wearing a dark brown long-sleeved shirt under a dark brown vest. During the five-second clip, the woman sits with her hands resting on the table, looking down at the pot. Then she reaches out with her right hand to grasp the handle of the pot and with her left hand to grasp the lid. Frame the video as a medium shot from an eye-level perspective. Lighting is bright indoor lighting; the mood is calm, focused, instructional. Render the scene as live-action video, with realistic, straightforward visuals.</div>
+              </details>
+            </div>
+          </li>
+          <li class="glide__slide">
+            <video class="game" controls muted loop playsinline preload="auto">
+              <source src="src/videos/nft_ex343.mp4" type="video/mp4"/>
+            </video>
+            <div style="text-align: center; margin-top: 8px;">
+              <span style="font-family: 'Comic Sans MS', 'Comic Neue', cursive; font-weight: bold;">&ldquo;The far player hits a backhand, the near player a forehand ...&rdquo;</span>
+              <details style="font-size: 12px; color: #6b6b6b; margin-top: 2px;">
+                <summary style="cursor: pointer;">click for full prompt</summary>
+                <div style="text-align: justify; margin: 6px 4%;">An outdoor tennis court with a blue playing surface and white lines. The court is surrounded by spectator seating on both sides. The scene features a female tennis player standing on the near side of the court, wearing a white sleeveless top, a white skirt, and white shoes; a female tennis player standing on the far side of the court, wearing a dark top, dark skirt, and white shoes; and a large crowd of spectators seated in the stands on both sides of the court. During the five-second clip, the player on the far side hits a backhand shot. Then, the player on the near side hits a forehand shot. Frame the video as a wide shot from a high-angle perspective, while the camera remains static. Lighting is bright daylight; the mood is energetic and competitive. Render the scene as live-action video, with realistic visuals.</div>
+              </details>
+            </div>
+          </li>
+          <li class="glide__slide">
+            <video class="game" controls muted loop playsinline preload="auto">
+              <source src="src/videos/nft_pair22.mp4" type="video/mp4"/>
+            </video>
+            <div style="text-align: center; margin-top: 8px;">
+              <span style="font-family: 'Comic Sans MS', 'Comic Neue', cursive; font-weight: bold;">&ldquo;A shirtless skateboarder drops into a concrete bowl, as the scene turns from black and white to color ...&rdquo;</span>
+              <details style="font-size: 12px; color: #6b6b6b; margin-top: 2px;">
+                <summary style="cursor: pointer;">click for full prompt</summary>
+                <div style="text-align: justify; margin: 6px 4%;">A shirtless skateboarder in dark jeans, a beige cap, and black-and-white sneakers balances on the rim of a concrete bowl in a beachside skate park, with palm trees and mountains behind him, all in black and white. He drops in, carves across the bowl, pops an ollie at the far lip, lands, and grinds along the edge. Partway through, the scene changes from monochrome to full color: tan skin, faded blue jeans, pale concrete, green palms, and a bright blue sky. He keeps riding, makes a sharp kickturn, and rolls out of frame while onlookers watch from the railing.</div>
+              </details>
+            </div>
+          </li>
+          <li class="glide__slide">
+            <video class="game" controls muted loop playsinline preload="auto">
+              <source src="src/videos/nft_pair26.mp4" type="video/mp4"/>
+            </video>
+            <div style="text-align: center; margin-top: 8px;">
+              <span style="font-family: 'Comic Sans MS', 'Comic Neue', cursive; font-weight: bold;">&ldquo;Penguins swim in a pool of clear, light blue water ...&rdquo;</span>
+              <details style="font-size: 12px; color: #6b6b6b; margin-top: 2px;">
+                <summary style="cursor: pointer;">click for full prompt</summary>
+                <div style="text-align: justify; margin: 6px 4%;">A pool or enclosure filled with clear, light blue water. The water surface is agitated by the swimming penguins, creating ripples and reflections. The scene features a group of penguins swimming in clear, light blue water. During the five-second clip, multiple penguins swim vigorously through the clear blue water, moving in various directions and creating ripples and splashes on the surface.Lighting is bright daylight or strong artificial lighting; the mood is energetic and playful. Render the scene as live-action video, with documentary or observational visuals.</div>
+              </details>
+            </div>
+          </li>
+          <li class="glide__slide">
+            <video class="game" controls muted loop playsinline preload="auto">
+              <source src="src/videos/nft_pair32.mp4" type="video/mp4"/>
+            </video>
+            <div style="text-align: center; margin-top: 8px;">
+              <span style="font-family: 'Comic Sans MS', 'Comic Neue', cursive; font-weight: bold;">&ldquo;A woman by a classroom window takes off her glasses and wipes the lenses ...&rdquo;</span>
+              <details style="font-size: 12px; color: #6b6b6b; margin-top: 2px;">
+                <summary style="cursor: pointer;">click for full prompt</summary>
+                <div style="text-align: justify; margin: 6px 4%;">A middle-aged woman with loosely tied wavy gray hair, thin wire glasses, a pale blouse, and a gray knit vest stands in profile by a tall classroom window, sunlight on her face, with students at desks visible through the glass. She turns toward the viewer, raises her right hand, and takes off her glasses. Holding them at chest height with her left hand, she wipes the right lens and then the left lens with the edge of her blouse in small circles. The students keep working quietly behind her as dust drifts in the sunbeams.</div>
+              </details>
+            </div>
+          </li>
+          <li class="glide__slide">
+            <video class="game" controls muted loop playsinline preload="auto">
+              <source src="src/videos/nft_pair34.mp4" type="video/mp4"/>
+            </video>
+            <div style="text-align: center; margin-top: 8px;">
+              <span style="font-family: 'Comic Sans MS', 'Comic Neue', cursive; font-weight: bold;">&ldquo;Two cats rest on a black exercise bench ...&rdquo;</span>
+              <details style="font-size: 12px; color: #6b6b6b; margin-top: 2px;">
+                <summary style="cursor: pointer;">click for full prompt</summary>
+                <div style="text-align: justify; margin: 6px 4%;">The video begins with a static, medium close-up, eye-level shot capturing two cats resting on a black exercise bench with a red trim, set against a plain, light-colored wall with vertical paneling. The scene features an orange and white cat with a predominantly orange back and tail, and a white face, chest, and front legs and a predominantly white cat with a small patch of orange/brown fur on the top of its head. During the five-second clip, the orange and white cat continuously licks the face and neck of the white cat, which lies still with its eyes closed. Frame the video as a medium shot from an eye-level perspective. Lighting is bright indoor lighting. Render the scene as live-action video, with naturalistic visuals.</div>
+              </details>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="glide__arrows" data-glide-el="controls">
+        <span class="glide__arrow glide__arrow--left" data-glide-dir="<"><img src="resources/arrow-left-circle-fill.svg"/></span>
+        <span class="glide__arrow glide__arrow--right" data-glide-dir=">"><img src="resources/arrow-right-circle-fill.svg"/></span>
+      </div>
+      <div class="glide__bullets" data-glide-el="controls[nav]">
+        <span class="glide__bullet" data-glide-dir="=0"></span>
+        <span class="glide__bullet" data-glide-dir="=1"></span>
+        <span class="glide__bullet" data-glide-dir="=2"></span>
+        <span class="glide__bullet" data-glide-dir="=3"></span>
+        <span class="glide__bullet" data-glide-dir="=4"></span>
+        <span class="glide__bullet" data-glide-dir="=5"></span>
+        <span class="glide__bullet" data-glide-dir="=6"></span>
+      </div>
+    </div>
+
+
+    <div class="row">
+      <div class="col-md-10 col-md-offset-1">
+        <h3>
+          Dense-Credit Reward-Weighted DMD (4-Step)
+        </h3>
+        <div class="text-justify">
+          Same prompt, same seed, for a four-step distilled generator. The first example is the one of Fig. 6 in the paper:
+          the clip-level VideoReward splits the doctor's hand into two, and ours keeps one intact hand.
+          Left: VideoReward (clip-level), base DMD, or temporal-only credit. Right: ours. Each clip shows the three seconds where the difference is clearest.
+        </div>
+      </div>
+    </div>
+
+    <div class="glide" id="dynamic-carousel-3">
+      <div class="glide__track" data-glide-el="track">
+        <ul class="glide__slides">
+          <li class="glide__slide">
+            <video class="game" controls muted loop playsinline preload="auto">
+              <source src="src/videos/dmd_aa314_vr.mp4" type="video/mp4"/>
+            </video>
+            <div style="text-align: center; margin-top: 8px;">
+              <span style="font-family: 'Comic Sans MS', 'Comic Neue', cursive; font-weight: bold;">&ldquo;A doctor ... both of his hands gently cupping the bare knee of a female patient ...&rdquo;</span>
+              <details style="font-size: 12px; color: #6b6b6b; margin-top: 2px;">
+                <summary style="cursor: pointer;">click for full prompt</summary>
+                <div style="text-align: justify; margin: 6px 4%;">A doctor in a white coat with a stethoscope kneels by an examination table and gently holds the bare knee of a female patient in a blue gown with both hands, in a softly lit clinic room. The view tilts up to his face as he slowly bends her leg to test the knee; she winces and grips the edge of the table. A nurse in light blue scrubs walks in from the right and shows him a notepad with results; he reads it, nods twice, and turns back to the patient while still supporting her knee.</div>
+              </details>
+            </div>
+          </li>
+          <li class="glide__slide">
+            <video class="game" controls muted loop playsinline preload="auto">
+              <source src="src/videos/dmd_pair44.mp4" type="video/mp4"/>
+            </video>
+            <div style="text-align: center; margin-top: 8px;">
+              <span style="font-family: 'Comic Sans MS', 'Comic Neue', cursive; font-weight: bold;">&ldquo;a horse bending down to drink water from a ...&rdquo;</span>
+              <details style="font-size: 12px; color: #6b6b6b; margin-top: 2px;">
+                <summary style="cursor: pointer;">click for full prompt</summary>
+                <div style="text-align: justify; margin: 6px 4%;">a horse bending down to drink water from a river</div>
+              </details>
+            </div>
+          </li>
+          <li class="glide__slide">
+            <video class="game" controls muted loop playsinline preload="auto">
+              <source src="src/videos/dmd_pair46.mp4" type="video/mp4"/>
+            </video>
+            <div style="text-align: center; margin-top: 8px;">
+              <span style="font-family: 'Comic Sans MS', 'Comic Neue', cursive; font-weight: bold;">&ldquo;Gwen Stacy reading a book, zoom in&rdquo;</span>
+              <details style="font-size: 12px; color: #6b6b6b; margin-top: 2px;">
+                <summary style="cursor: pointer;">click for full prompt</summary>
+                <div style="text-align: justify; margin: 6px 4%;">Gwen Stacy reading a book, zoom in</div>
+              </details>
+            </div>
+          </li>
+          <li class="glide__slide">
+            <video class="game" controls muted loop playsinline preload="auto">
+              <source src="src/videos/dmd_pair54.mp4" type="video/mp4"/>
+            </video>
+            <div style="text-align: center; margin-top: 8px;">
+              <span style="font-family: 'Comic Sans MS', 'Comic Neue', cursive; font-weight: bold;">&ldquo;a bicycle gliding through a snowy field&rdquo;</span>
+              <details style="font-size: 12px; color: #6b6b6b; margin-top: 2px;">
+                <summary style="cursor: pointer;">click for full prompt</summary>
+                <div style="text-align: justify; margin: 6px 4%;">a bicycle gliding through a snowy field</div>
+              </details>
+            </div>
+          </li>
+          <li class="glide__slide">
+            <video class="game" controls muted loop playsinline preload="auto">
+              <source src="src/videos/dmd_pair57.mp4" type="video/mp4"/>
+            </video>
+            <div style="text-align: center; margin-top: 8px;">
+              <span style="font-family: 'Comic Sans MS', 'Comic Neue', cursive; font-weight: bold;">&ldquo;an orange cat&rdquo;</span>
+              <details style="font-size: 12px; color: #6b6b6b; margin-top: 2px;">
+                <summary style="cursor: pointer;">click for full prompt</summary>
+                <div style="text-align: justify; margin: 6px 4%;">an orange cat</div>
+              </details>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="glide__arrows" data-glide-el="controls">
+        <span class="glide__arrow glide__arrow--left" data-glide-dir="<"><img src="resources/arrow-left-circle-fill.svg"/></span>
+        <span class="glide__arrow glide__arrow--right" data-glide-dir=">"><img src="resources/arrow-right-circle-fill.svg"/></span>
+      </div>
+      <div class="glide__bullets" data-glide-el="controls[nav]">
+        <span class="glide__bullet" data-glide-dir="=0"></span>
+        <span class="glide__bullet" data-glide-dir="=1"></span>
+        <span class="glide__bullet" data-glide-dir="=2"></span>
+        <span class="glide__bullet" data-glide-dir="=3"></span>
+        <span class="glide__bullet" data-glide-dir="=4"></span>
+      </div>
+    </div>
+
+
+    <div class="row">
+      <div class="col-md-10 col-md-offset-1">
+        <h3>
+          Results Across Three RL Objectives
+        </h3>
+        <div class="text-justify">
+          <b>GPT-6 Astra evaluation</b> on 346 difficult prompts, averaged over three seeds. Overall is the mean of the five quality scores, and the small numbers are the change from the original model.
+          Spatiotemporal dense credit gets the highest Overall score for DPO, DiffusionNFT, and reward-weighted DMD.
+        </div>
+<div class="table-responsive"><table class="table table-condensed dr-table">
+<thead>
+<tr><th>Methods</th><th class="hl"><b>Overall</b></th><th>Dynamism</th><th>Event<br>Completion</th><th>Object<br>Integrity</th><th>Physical<br>Plausibility</th><th>Temporal<br>Stability</th></tr>
+</thead><tbody>
+<tr class="group"><td colspan=7><i>DPO</i></td></tr>
+<tr><td>Cosmos 3 Nano (original base)</td><td class="hl">5.391</td><td>5.182</td><td>4.042</td><td>5.901</td><td>5.159</td><td>6.672</td></tr>
+<tr><td>VideoReward (clip-level supervision)</td><td class="hl">5.427&thinsp;<span class="d-pos">(+0.036)</span></td><td>5.189&thinsp;<span class="d-pos">(+0.008)</span></td><td>4.169&thinsp;<span class="d-pos">(+0.127)</span></td><td>5.912&thinsp;<span class="d-pos">(+0.011)</span></td><td>5.172&thinsp;<span class="d-pos">(+0.013)</span></td><td>6.693&thinsp;<span class="d-pos">(+0.021)</span></td></tr>
+<tr><td>DenseReward (clip-level supervision)</td><td class="hl">5.404&thinsp;<span class="d-pos">(+0.013)</span></td><td>5.193&thinsp;<span class="d-pos">(+0.011)</span></td><td>4.121&thinsp;<span class="d-pos">(+0.079)</span></td><td>5.870&thinsp;<span class="d-neg">(-0.031)</span></td><td>5.150&thinsp;<span class="d-neg">(-0.009)</span></td><td>6.684&thinsp;<span class="d-pos">(+0.013)</span></td></tr>
+<tr><td>DenseReward (temporal-only dense-credit)</td><td class="hl">5.432&thinsp;<span class="d-pos">(+0.041)</span></td><td>5.266&thinsp;<span class="d-pos">(+0.084)</span></td><td>4.141&thinsp;<span class="d-pos">(+0.099)</span></td><td>5.881&thinsp;<span class="d-neg">(-0.020)</span></td><td>5.165&thinsp;<span class="d-pos">(+0.007)</span></td><td>6.707&thinsp;<span class="d-pos">(+0.036)</span></td></tr>
+<tr><td><b>DenseReward (spatiotemporal dense-credit)</b></td><td class="hl"><b>5.461</b>&thinsp;<span class="d-pos">(+0.070)</span></td><td>5.459&thinsp;<span class="d-pos">(+0.277)</span></td><td>4.305&thinsp;<span class="d-pos">(+0.263)</span></td><td>5.747&thinsp;<span class="d-neg">(-0.154)</span></td><td>5.129&thinsp;<span class="d-neg">(-0.030)</span></td><td>6.667&thinsp;<span class="d-neg">(-0.005)</span></td></tr>
+<tr class="group rule-top"><td colspan=7><i>DiffusionNFT</i></td></tr>
+<tr><td>Cosmos 3 Nano (original base)</td><td class="hl">5.391</td><td>5.182</td><td>4.042</td><td>5.901</td><td>5.159</td><td>6.672</td></tr>
+<tr><td>VideoReward (clip-level supervision)</td><td class="hl">5.437&thinsp;<span class="d-pos">(+0.046)</span></td><td>5.229&thinsp;<span class="d-pos">(+0.048)</span></td><td>4.151&thinsp;<span class="d-pos">(+0.109)</span></td><td>5.903&thinsp;<span class="d-pos">(+0.002)</span></td><td>5.206&thinsp;<span class="d-pos">(+0.047)</span></td><td>6.697&thinsp;<span class="d-pos">(+0.025)</span></td></tr>
+<tr><td>DenseReward (clip-level supervision)</td><td class="hl">5.445&thinsp;<span class="d-pos">(+0.054)</span></td><td>5.225&thinsp;<span class="d-pos">(+0.044)</span></td><td>4.132&thinsp;<span class="d-pos">(+0.091)</span></td><td>5.926&thinsp;<span class="d-pos">(+0.024)</span></td><td>5.218&thinsp;<span class="d-pos">(+0.059)</span></td><td>6.722&thinsp;<span class="d-pos">(+0.050)</span></td></tr>
+<tr><td>DenseReward (temporal-only dense-credit)</td><td class="hl">5.470&thinsp;<span class="d-pos">(+0.079)</span></td><td>5.303&thinsp;<span class="d-pos">(+0.121)</span></td><td>4.158&thinsp;<span class="d-pos">(+0.117)</span></td><td>5.917&thinsp;<span class="d-pos">(+0.016)</span></td><td>5.236&thinsp;<span class="d-pos">(+0.077)</span></td><td>6.738&thinsp;<span class="d-pos">(+0.067)</span></td></tr>
+<tr><td><b>DenseReward (spatiotemporal dense-credit)</b></td><td class="hl"><b>5.498</b>&thinsp;<span class="d-pos">(+0.107)</span></td><td>5.322&thinsp;<span class="d-pos">(+0.141)</span></td><td>4.186&thinsp;<span class="d-pos">(+0.145)</span></td><td>5.953&thinsp;<span class="d-pos">(+0.052)</span></td><td>5.272&thinsp;<span class="d-pos">(+0.113)</span></td><td>6.758&thinsp;<span class="d-pos">(+0.086)</span></td></tr>
+<tr class="group rule-top"><td colspan=7><i>Reward-weighted DMD (4-step)</i></td></tr>
+<tr><td>Cosmos 3 Nano + DMD (original base)</td><td class="hl">5.394</td><td>5.800</td><td>4.585</td><td>5.394</td><td>4.901</td><td>6.289</td></tr>
+<tr><td>VideoReward (clip-level supervision)</td><td class="hl">5.226&thinsp;<span class="d-neg">(-0.167)</span></td><td>5.507&thinsp;<span class="d-neg">(-0.293)</span></td><td>4.402&thinsp;<span class="d-neg">(-0.183)</span></td><td>5.240&thinsp;<span class="d-neg">(-0.154)</span></td><td>4.748&thinsp;<span class="d-neg">(-0.153)</span></td><td>6.234&thinsp;<span class="d-neg">(-0.055)</span></td></tr>
+<tr><td>DenseReward (clip-level supervision)</td><td class="hl">5.395&thinsp;<span class="d-pos">(+0.001)</span></td><td>5.567&thinsp;<span class="d-neg">(-0.233)</span></td><td>4.482&thinsp;<span class="d-neg">(-0.103)</span></td><td>5.534&thinsp;<span class="d-pos">(+0.140)</span></td><td>4.935&thinsp;<span class="d-pos">(+0.034)</span></td><td>6.456&thinsp;<span class="d-pos">(+0.167)</span></td></tr>
+<tr><td>DenseReward (temporal-only dense-credit)</td><td class="hl">5.414&thinsp;<span class="d-pos">(+0.020)</span></td><td>5.756&thinsp;<span class="d-neg">(-0.044)</span></td><td>4.552&thinsp;<span class="d-neg">(-0.033)</span></td><td>5.421&thinsp;<span class="d-pos">(+0.028)</span></td><td>4.919&thinsp;<span class="d-pos">(+0.018)</span></td><td>6.422&thinsp;<span class="d-pos">(+0.133)</span></td></tr>
+<tr><td><b>DenseReward (spatiotemporal dense-credit)</b></td><td class="hl"><b>5.440</b>&thinsp;<span class="d-pos">(+0.047)</span></td><td>5.720&thinsp;<span class="d-neg">(-0.080)</span></td><td>4.548&thinsp;<span class="d-neg">(-0.037)</span></td><td>5.504&thinsp;<span class="d-pos">(+0.111)</span></td><td>4.955&thinsp;<span class="d-pos">(+0.055)</span></td><td>6.475&thinsp;<span class="d-pos">(+0.186)</span></td></tr>
+</tbody></table></div>
+        <br>
+        <div class="text-justify">
+          <b>VBench T2V.</b> Spatiotemporal credit (ST dense) gets the highest Total score for all three objectives, above temporal-only credit (T dense), both clip-level rewards, and the original model.
+        </div>
+<div class="table-responsive"><table class="table table-condensed dr-table">
+<thead>
+<tr><th>Methods</th><th class="hl"><b>Total</b></th><th>Quality<br>Score</th><th>Semantic<br>Score</th><th class="vsep">Aesthetic<br>Quality</th><th>Imaging<br>Quality</th><th>Subject<br>Consistency</th><th>Background<br>Consistency</th><th>Motion<br>Smoothness</th><th>Dynamic<br>Degree</th></tr>
+</thead><tbody>
+<tr class="group"><td colspan=10><i>DPO</i></td></tr>
+<tr><td>Cosmos 3 Nano</td><td class="hl">82.46</td><td>83.28</td><td>79.16</td><td class="vsep">63.80</td><td>68.12</td><td>91.47</td><td>93.46</td><td>97.28</td><td>56.94</td></tr>
+<tr><td>VideoReward (clip-level)</td><td class="hl">82.53</td><td>83.14</td><td>80.05</td><td class="vsep">63.82</td><td>67.64</td><td>92.16</td><td>93.20</td><td>97.20</td><td>55.56</td></tr>
+<tr><td>DenseReward (clip-level)</td><td class="hl">82.32</td><td>83.13</td><td>79.09</td><td class="vsep">63.81</td><td>67.15</td><td>91.30</td><td>93.46</td><td>97.43</td><td>56.94</td></tr>
+<tr><td>DenseReward (T dense)</td><td class="hl">82.69</td><td>83.46</td><td>79.63</td><td class="vsep">63.65</td><td>67.26</td><td>91.92</td><td>93.62</td><td>97.49</td><td>59.72</td></tr>
+<tr><td><b>DenseReward (ST dense)</b></td><td class="hl"><b>82.87</b></td><td>83.51</td><td>80.30</td><td class="vsep">64.05</td><td>67.17</td><td>92.18</td><td>93.49</td><td>97.42</td><td>59.72</td></tr>
+<tr class="group rule-top"><td colspan=10><i>DiffusionNFT</i></td></tr>
+<tr><td>Cosmos 3 Nano</td><td class="hl">82.46</td><td>83.28</td><td>79.16</td><td class="vsep">63.80</td><td>68.12</td><td>91.47</td><td>93.46</td><td>97.28</td><td>56.94</td></tr>
+<tr><td>VideoReward (clip-level)</td><td class="hl">82.64</td><td>83.42</td><td>79.52</td><td class="vsep">64.00</td><td>68.17</td><td>91.58</td><td>93.33</td><td>97.24</td><td>58.33</td></tr>
+<tr><td>DenseReward (clip-level)</td><td class="hl">82.64</td><td>83.52</td><td>79.13</td><td class="vsep">64.00</td><td>67.96</td><td>91.50</td><td>93.54</td><td>97.30</td><td>59.72</td></tr>
+<tr><td>DenseReward (T dense)</td><td class="hl">82.68</td><td>83.60</td><td>79.02</td><td class="vsep">63.78</td><td>68.35</td><td>91.40</td><td>93.40</td><td>97.21</td><td>61.11</td></tr>
+<tr><td><b>DenseReward (ST dense)</b></td><td class="hl"><b>82.79</b></td><td>83.55</td><td>79.74</td><td class="vsep">63.90</td><td>67.82</td><td>91.40</td><td>93.58</td><td>97.14</td><td>61.11</td></tr>
+<tr class="group rule-top"><td colspan=10><i>Reward-weighted DMD (4-step)</i></td></tr>
+<tr><td>Cosmos 3 Nano + DMD</td><td class="hl">82.37</td><td>83.19</td><td>79.08</td><td class="vsep">63.04</td><td>63.87</td><td>89.91</td><td>92.33</td><td>97.30</td><td>75.00</td></tr>
+<tr><td>VideoReward (clip-level)</td><td class="hl">82.55</td><td>83.51</td><td>78.71</td><td class="vsep">63.09</td><td>65.61</td><td>90.92</td><td>92.44</td><td>97.74</td><td>70.83</td></tr>
+<tr><td>DenseReward (clip-level)</td><td class="hl">82.50</td><td>83.27</td><td>79.39</td><td class="vsep">62.94</td><td>64.17</td><td>90.73</td><td>93.23</td><td>97.68</td><td>69.44</td></tr>
+<tr><td>DenseReward (T dense)</td><td class="hl">82.71</td><td>83.56</td><td>79.33</td><td class="vsep">62.87</td><td>63.76</td><td>90.68</td><td>92.68</td><td>97.47</td><td>76.39</td></tr>
+<tr><td><b>DenseReward (ST dense)</b></td><td class="hl"><b>82.89</b></td><td>83.79</td><td>79.29</td><td class="vsep">62.97</td><td>63.68</td><td>90.46</td><td>92.90</td><td>97.55</td><td>79.17</td></tr>
+</tbody></table></div>
+      </div>
+    </div>
+
+
+    <div class="row">
+      <div class="col-md-10 col-md-offset-1">
+        <h3>
+          How Accurate Is the Dense Reward Model?
+        </h3>
+        <div class="text-justify">
+          Pairwise preference accuracy on held-out whole videos, one-second windows, and spatial crops.
+          The small numbers are percentage points above random guessing; bold marks the best result and underline the second best.
+          DenseReward has the best Overall accuracy at all three scales, and the best motion and text-alignment accuracy on crops.
+        </div>
+<div class="table-responsive"><table class="table table-condensed dr-table">
+<thead>
+<tr><th></th><th colspan=2 class="hl span"><b>Overall</b></th><th colspan=2 class="span">Visual Quality (VQ)</th><th colspan=2 class="span">Motion Quality (MQ)</th><th colspan=2 class="span">Text Alignment (TA)</th></tr>
+<tr><th>Reward model</th><th class="hl">w/ ties</th><th class="hl">w/o ties</th><th>w/ ties</th><th>w/o ties</th><th>w/ ties</th><th>w/o ties</th><th>w/ ties</th><th>w/o ties</th></tr>
+</thead><tbody>
+<tr class="group"><td colspan=9><i>Whole-video preference evaluation</i></td></tr>
+<tr><td><b>Random</b></td><td class="hl">41.30</td><td class="hl">49.98</td><td>40.55</td><td>49.91</td><td>40.18</td><td>50.09</td><td>46.23</td><td>49.71</td></tr>
+<tr><td>VideoScore</td><td class="hl">27.55&thinsp;<span class="d-neg">(-13.75)</span></td><td class="hl">33.23&thinsp;<span class="d-neg">(-16.75)</span></td><td>24.96&thinsp;<span class="d-neg">(-15.59)</span></td><td>30.11&thinsp;<span class="d-neg">(-19.80)</span></td><td>39.67&thinsp;<span class="d-neg">(-0.51)</span></td><td>33.64&thinsp;<span class="d-neg">(-16.45)</span></td><td>35.69&thinsp;<span class="d-neg">(-10.54)</span></td><td>38.13&thinsp;<span class="d-neg">(-11.58)</span></td></tr>
+<tr><td>LiFT</td><td class="hl">33.12&thinsp;<span class="d-neg">(-8.18)</span></td><td class="hl">56.27&thinsp;<span class="d-pos">(+6.29)</span></td><td>26.92&thinsp;<span class="d-neg">(-13.63)</span></td><td>53.85&thinsp;<span class="d-pos">(+3.94)</span></td><td>39.67&thinsp;<span class="d-neg">(-0.51)</span></td><td>52.12&thinsp;<span class="d-pos">(+2.03)</span></td><td>13.59&thinsp;<span class="d-neg">(-32.64)</span></td><td>55.25&thinsp;<span class="d-pos">(+5.54)</span></td></tr>
+<tr><td>VisionReward</td><td class="hl">53.95&thinsp;<span class="d-pos">(+12.65)</span></td><td class="hl">61.13&thinsp;<span class="d-pos">(+11.15)</span></td><td>57.40&thinsp;<span class="d-pos">(+16.85)</span></td><td>65.93&thinsp;<span class="d-pos">(+16.02)</span></td><td><u>49.91</u>&thinsp;<span class="d-pos">(+9.73)</span></td><td><u>60.61</u>&thinsp;<span class="d-pos">(+10.52)</span></td><td><u>60.14</u>&thinsp;<span class="d-pos">(+13.91)</span></td><td><u>62.26</u>&thinsp;<span class="d-pos">(+12.55)</span></td></tr>
+<tr><td>VideoReward</td><td class="hl"><u>54.59</u>&thinsp;<span class="d-pos">(+13.29)</span></td><td class="hl"><u>65.99</u>&thinsp;<span class="d-pos">(+16.01)</span></td><td><u>59.89</u>&thinsp;<span class="d-pos">(+19.34)</span></td><td><u>73.19</u>&thinsp;<span class="d-pos">(+23.28)</span></td><td>41.50&thinsp;<span class="d-pos">(+1.32)</span></td><td>48.79&thinsp;<span class="d-neg">(-1.30)</span></td><td>55.25&thinsp;<span class="d-pos">(+9.02)</span></td><td>58.95&thinsp;<span class="d-pos">(+9.24)</span></td></tr>
+<tr class="rule-top"><td><b>DenseReward</b></td><td class="hl"><b>63.91</b>&thinsp;<span class="d-pos">(+22.61)</span></td><td class="hl"><b>76.80</b>&thinsp;<span class="d-pos">(+26.82)</span></td><td><b>71.30</b>&thinsp;<span class="d-pos">(+30.75)</span></td><td><b>84.40</b>&thinsp;<span class="d-pos">(+34.49)</span></td><td><b>50.27</b>&thinsp;<span class="d-pos">(+10.09)</span></td><td><b>72.73</b>&thinsp;<span class="d-pos">(+22.64)</span></td><td><b>67.03</b>&thinsp;<span class="d-pos">(+20.80)</span></td><td><b>71.79</b>&thinsp;<span class="d-pos">(+22.08)</span></td></tr>
+<tr class="group rule-top"><td colspan=9><i>One-second preference evaluation</i></td></tr>
+<tr><td><b>Random</b></td><td class="hl">41.60</td><td class="hl">50.03</td><td>42.76</td><td>49.99</td><td>39.70</td><td>49.99</td><td>46.51</td><td>49.96</td></tr>
+<tr><td>VideoScore</td><td class="hl">37.07&thinsp;<span class="d-neg">(-4.53)</span></td><td class="hl">44.36&thinsp;<span class="d-neg">(-5.67)</span></td><td>40.84&thinsp;<span class="d-neg">(-1.92)</span></td><td>47.41&thinsp;<span class="d-neg">(-2.58)</span></td><td>40.52&thinsp;<span class="d-pos">(+0.82)</span></td><td>41.47&thinsp;<span class="d-neg">(-8.52)</span></td><td>41.61&thinsp;<span class="d-neg">(-4.90)</span></td><td>44.67&thinsp;<span class="d-neg">(-5.29)</span></td></tr>
+<tr><td>LiFT</td><td class="hl">28.15&thinsp;<span class="d-neg">(-13.45)</span></td><td class="hl">53.62&thinsp;<span class="d-pos">(+3.59)</span></td><td>21.16&thinsp;<span class="d-neg">(-21.60)</span></td><td>52.47&thinsp;<span class="d-pos">(+2.48)</span></td><td>44.35&thinsp;<span class="d-pos">(+4.65)</span></td><td>52.69&thinsp;<span class="d-pos">(+2.70)</span></td><td>10.36&thinsp;<span class="d-neg">(-36.15)</span></td><td>50.57&thinsp;<span class="d-pos">(+0.61)</span></td></tr>
+<tr><td>VisionReward</td><td class="hl">50.14&thinsp;<span class="d-pos">(+8.54)</span></td><td class="hl">56.10&thinsp;<span class="d-pos">(+6.07)</span></td><td>57.33&thinsp;<span class="d-pos">(+14.57)</span></td><td>61.81&thinsp;<span class="d-pos">(+11.82)</span></td><td><b>52.52</b>&thinsp;<span class="d-pos">(+12.82)</span></td><td><u>58.19</u>&thinsp;<span class="d-pos">(+8.20)</span></td><td>51.02&thinsp;<span class="d-pos">(+4.51)</span></td><td>52.70&thinsp;<span class="d-pos">(+2.74)</span></td></tr>
+<tr><td>VideoReward</td><td class="hl"><u>55.14</u>&thinsp;<span class="d-pos">(+13.54)</span></td><td class="hl"><u>66.28</u>&thinsp;<span class="d-pos">(+16.25)</span></td><td><u>58.07</u>&thinsp;<span class="d-pos">(+15.31)</span></td><td><u>67.74</u>&thinsp;<span class="d-pos">(+17.75)</span></td><td>41.92&thinsp;<span class="d-pos">(+2.22)</span></td><td>50.46&thinsp;<span class="d-pos">(+0.47)</span></td><td><u>62.54</u>&thinsp;<span class="d-pos">(+16.03)</span></td><td><u>67.00</u>&thinsp;<span class="d-pos">(+17.04)</span></td></tr>
+<tr class="rule-top"><td><b>DenseReward</b></td><td class="hl"><b>61.89</b>&thinsp;<span class="d-pos">(+20.29)</span></td><td class="hl"><b>74.42</b>&thinsp;<span class="d-pos">(+24.39)</span></td><td><b>67.42</b>&thinsp;<span class="d-pos">(+24.66)</span></td><td><b>78.64</b>&thinsp;<span class="d-pos">(+28.65)</span></td><td><u>52.32</u>&thinsp;<span class="d-pos">(+12.62)</span></td><td><b>71.68</b>&thinsp;<span class="d-pos">(+21.69)</span></td><td><b>69.59</b>&thinsp;<span class="d-pos">(+23.08)</span></td><td><b>74.66</b>&thinsp;<span class="d-pos">(+24.70)</span></td></tr>
+<tr class="group rule-top"><td colspan=9><i>Spatial-crop preference evaluation</i></td></tr>
+<tr><td><b>Random</b></td><td class="hl">43.34</td><td class="hl">50.01</td><td>46.73</td><td>49.82</td><td>38.33</td><td>50.24</td><td>47.91</td><td>50.10</td></tr>
+<tr><td>VideoScore</td><td class="hl">37.69&thinsp;<span class="d-neg">(-5.65)</span></td><td class="hl">42.96&thinsp;<span class="d-neg">(-7.05)</span></td><td>41.85&thinsp;<span class="d-neg">(-4.88)</span></td><td>44.59&thinsp;<span class="d-neg">(-5.23)</span></td><td>39.85&thinsp;<span class="d-pos">(+1.52)</span></td><td>40.76&thinsp;<span class="d-neg">(-9.48)</span></td><td>41.18&thinsp;<span class="d-neg">(-6.73)</span></td><td>42.84&thinsp;<span class="d-neg">(-7.26)</span></td></tr>
+<tr><td>LiFT</td><td class="hl">40.00&thinsp;<span class="d-neg">(-3.34)</span></td><td class="hl">58.05&thinsp;<span class="d-pos">(+8.04)</span></td><td>25.88&thinsp;<span class="d-neg">(-20.85)</span></td><td>58.57&thinsp;<span class="d-pos">(+8.75)</span></td><td>42.11&thinsp;<span class="d-pos">(+3.78)</span></td><td>55.09&thinsp;<span class="d-pos">(+4.85)</span></td><td>20.45&thinsp;<span class="d-neg">(-27.46)</span></td><td>57.75&thinsp;<span class="d-pos">(+7.65)</span></td></tr>
+<tr><td>VisionReward</td><td class="hl">59.36&thinsp;<span class="d-pos">(+16.02)</span></td><td class="hl">67.99&thinsp;<span class="d-pos">(+17.98)</span></td><td><b>73.43</b>&thinsp;<span class="d-pos">(+26.70)</span></td><td><b>77.76</b>&thinsp;<span class="d-pos">(+27.94)</span></td><td><u>52.52</u>&thinsp;<span class="d-pos">(+14.19)</span></td><td><u>66.67</u>&thinsp;<span class="d-pos">(+16.43)</span></td><td>61.82&thinsp;<span class="d-pos">(+13.91)</span></td><td>64.31&thinsp;<span class="d-pos">(+14.21)</span></td></tr>
+<tr><td>VideoReward</td><td class="hl"><u>61.91</u>&thinsp;<span class="d-pos">(+18.57)</span></td><td class="hl"><u>71.57</u>&thinsp;<span class="d-pos">(+21.56)</span></td><td>68.42&thinsp;<span class="d-pos">(+21.69)</span></td><td>72.90&thinsp;<span class="d-pos">(+23.08)</span></td><td>37.81&thinsp;<span class="d-neg">(-0.52)</span></td><td>45.08&thinsp;<span class="d-neg">(-5.16)</span></td><td><u>77.11</u>&thinsp;<span class="d-pos">(+29.20)</span></td><td><u>80.59</u>&thinsp;<span class="d-pos">(+30.49)</span></td></tr>
+<tr class="rule-top"><td><b>DenseReward</b></td><td class="hl"><b>66.37</b>&thinsp;<span class="d-pos">(+23.03)</span></td><td class="hl"><b>76.54</b>&thinsp;<span class="d-pos">(+26.53)</span></td><td><u>70.47</u>&thinsp;<span class="d-pos">(+23.74)</span></td><td><u>75.21</u>&thinsp;<span class="d-pos">(+25.39)</span></td><td><b>56.07</b>&thinsp;<span class="d-pos">(+17.74)</span></td><td><b>74.78</b>&thinsp;<span class="d-pos">(+24.54)</span></td><td><b>79.46</b>&thinsp;<span class="d-pos">(+31.55)</span></td><td><b>83.04</b>&thinsp;<span class="d-pos">(+32.94)</span></td></tr>
+</tbody></table></div>
+      </div>
+    </div>
+
+
+    <div class="row">
+      <div class="col-md-10 col-md-offset-1">
+        <h3>
+          Conclusion
+        </h3>
+        <div class="text-justify">
+          We presented DenseReward, a framework for dense video reward learning and localized credit assignment.
+          Short-window training improves whole-video, window, and crop preference prediction.
+          Temporal credit improves aggregate quality over base generators, while spatial credit raises it further across DPO, DiffusionNFT, and reward-weighted DMD.
+          Qualitative results show fewer brief motion errors and local artifacts.
+          Future work will explore adaptive reward granularity and joint optimization of multiple rewards and video quality aspects to avoid trade-offs in single-objective reinforcement learning.
+        </div>
+      </div>
+    </div>
+
+
+    <div class="row">
+      <div class="col-md-10 col-md-offset-1">
+          <br>
+          <br>
+          <br>
+          <br>
+          <br>
+          <br>
+
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>

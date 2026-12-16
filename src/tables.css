@@ -1,0 +1,19 @@
+/* Result tables: booktabs look on top of the template's Bootstrap .table (Bulma's .table rules overridden) */
+.table.dr-table { width: auto; margin: 12px auto 6px auto; font-size: 14px; background: transparent; }
+.table-responsive { border: none !important; }
+.table.dr-table th, .table.dr-table td {
+  text-align: center; vertical-align: middle; white-space: nowrap; padding: 4px 9px; border: 0; }
+.table.dr-table th:first-child, .table.dr-table td:first-child { text-align: left; }
+.table.dr-table thead th { font-weight: normal; line-height: 1.25; color: #222; }
+.table.dr-table thead tr:first-child th { border-top: 2px solid #222; }
+.table.dr-table thead tr:last-child th { border-bottom: 1.5px solid #222; }
+.table.dr-table thead th.span { border-bottom: 1px solid #999; }
+.table.dr-table tbody tr.group td { color: #444; padding-top: 9px; }
+.table.dr-table tbody tr.rule-top td { border-top: 1.5px solid #222; }
+.table.dr-table tbody tr:last-child td { border-bottom: 2px solid #222; }
+.table.dr-table .hl { background: #e8f6e8; }
+.table.dr-table .vsep { border-left: 1px solid #999; }
+.table.dr-table .d-pos { color: #1b7a32; font-size: 0.78em; }
+.table.dr-table .d-neg { color: #a8201a; font-size: 0.78em; }
+.table.dr-table tbody tr:hover td { background-color: #f5f7fa; }
+.table.dr-table tbody tr:hover td.hl { background-color: #dcf0dc; }

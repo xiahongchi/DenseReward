@@ -15,7 +15,7 @@
 
 <sup>*</sup>Work done during internship at NVIDIA
 
-[Paper](https://arxiv.org/pdf/2612.26930) · [Website](https://xiahongchi.github.io/DenseReward/) · [Model](https://huggingface.co/hongchix/DenseReward) · [Preference Dataset](https://huggingface.co/datasets/hongchix/DenseReward)
+[Paper](https://arxiv.org/pdf/2612.26930) · [Website](https://xiahongchi.github.io/DenseReward/) · [Model](https://huggingface.co/nvidia/DenseReward) · [Preference Dataset](https://huggingface.co/datasets/nvidia/DenseReward)
 
 ## Overview
 
@@ -34,10 +34,8 @@ For CPU scoring, use the PyTorch CPU wheel index at `https://download.pytorch.or
 
 ## Download
 
-Sign in with `hf auth login` when downloading from a private repository.
-
 ```bash
-hf download hongchix/DenseReward --local-dir checkpoints/DenseReward
+hf download nvidia/DenseReward --local-dir checkpoints/DenseReward
 ```
 
 ## Inference

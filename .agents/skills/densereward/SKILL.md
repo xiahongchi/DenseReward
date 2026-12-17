@@ -12,7 +12,7 @@ Run commands from the repository root. Use the video's generation prompt or the 
 Reuse a local DenseReward snapshot if available. To download the complete checkpoint, use the steps in the [README](../../../README.md#download).
 
 ```bash
-hf download hongchix/DenseReward --local-dir checkpoints/DenseReward
+hf download nvidia/DenseReward --local-dir checkpoints/DenseReward
 ```
 
 Pass the `dense_reward_step881` subdirectory as `--model-root`. Keep `calibration.json` in its parent directory for regional scoring.

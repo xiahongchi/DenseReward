@@ -15,7 +15,7 @@
 
 <sup>*</sup>Work done during internship at NVIDIA
 
-[Website](https://xiahongchi.github.io/DenseReward/) · [Model](https://huggingface.co/hongchix/DenseReward) · [Preference Dataset](https://huggingface.co/datasets/hongchix/DenseReward)
+[Paper](https://arxiv.org/pdf/2612.26930) · [Website](https://xiahongchi.github.io/DenseReward/) · [Model](https://huggingface.co/hongchix/DenseReward) · [Preference Dataset](https://huggingface.co/datasets/hongchix/DenseReward)
 
 ## Overview
 
@@ -57,6 +57,19 @@ Open this repository in your coding agent and ask it to score a video with Dense
 ## Training
 
 The training entry point is `scripts/train_reward_model.sh`. See [the training guide](docs/TRAINING.md) for the required inputs.
+
+## Citation
+
+If you find our work useful in your research, please consider citing:
+
+```bibtex
+@article{xia2026densereward,
+  title={Improving Video Generation with Learned Dense Rewards},
+  author={Xia, Hongchi and Wang, Zhonghao and Li, Xiang and Gokul, Akash and Gu, Jinwei and Lin, Chen-Hsuan and Liu, Ming-Yu and Ma, Qianli},
+  journal={arXiv preprint arXiv:2612.26930},
+  year={2026}
+}
+```
 
 ## Acknowledgements
 
